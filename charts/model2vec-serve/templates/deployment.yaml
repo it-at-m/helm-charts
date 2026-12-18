@@ -70,6 +70,9 @@ spec:
             - --tls-key
             - {{ printf "%s/%s" .Values.tls.mountPath .Values.tls.keyKey | quote }}
             {{- end }}
+            {{- if .Values.quantizeInt8 }}
+            - --quantize-int8
+            {{- end }}
             {{- range .Values.args }}
             {{- if hasPrefix "--port" . }}
             {{- fail (printf "args must not override --port; set the `port` value instead (got %s)" .) }}

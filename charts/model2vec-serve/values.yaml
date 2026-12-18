@@ -43,6 +43,9 @@ model: "minishlab/blink-multilingual-64M"
 # Optional API key. Leave empty to disable authentication.
 apiKey: ""
 
+# Enable dynamic int8 quantization of loaded models (reduces model memory use).
+quantizeInt8: false
+
 # Extra command-line arguments passed to the model2vec-serve binary.
 args: []
 

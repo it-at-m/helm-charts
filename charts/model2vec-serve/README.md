@@ -10,7 +10,7 @@ registry:
 ```bash
 helm install model2vec-serve \
   oci://ghcr.io/it-at-m/helm-charts/model2vec-serve \
-  --version 0.7.2 \
+  --version 0.7.3 \
   --set models[0]=minishlab/blink-multilingual-64M \
   --set apiKey=your-secret-key
 ```
@@ -21,7 +21,7 @@ or the HTTP repository:
 helm repo add it-at-m https://it-at-m.github.io/helm-charts
 helm repo update
 helm install model2vec-serve it-at-m/model2vec-serve \
-  --version 0.7.2 \
+  --version 0.7.3 \
   --set models[0]=minishlab/blink-multilingual-64M \
   --set apiKey=your-secret-key
 ```
@@ -213,6 +213,7 @@ deployment/<release>-model2vec-serve -n <namespace>`.
 | `modelAliases` | List of `{key, alias}` pairs overriding the `/tei/{model_id}/...` path segments; keys must match a `models` entry, duplicate resolved segments abort startup | `[]` |
 | `model` | (Deprecated) Hugging Face model id or local path | `minishlab/blink-multilingual-64M` |
 | `apiKey` | API key for authentication | `""` |
+| `quantizeInt8` | Enable dynamic int8 quantization of loaded models (reduces model memory use) | `false` |
 | `args` | Extra CLI arguments (must not set `--port`; use `port` instead) | `[]` |
 | `port` | Port the application listens on; drives `--port`, the container port and the Service target | `8080` |
 | `strategy` | Deployment update strategy; with persistence enabled consider `{ type: Recreate }` so the replacement pod can attach the ReadWriteOnce cache volume | `{}` |
