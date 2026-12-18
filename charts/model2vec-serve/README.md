@@ -10,7 +10,7 @@ registry:
 ```bash
 helm install model2vec-serve \
   oci://ghcr.io/it-at-m/helm-charts/model2vec-serve \
-  --version 0.7.2 \
+  --version 0.7.3 \
   --set models[0]=minishlab/blink-multilingual-64M \
   --set apiKey=your-secret-key
 ```
@@ -21,7 +21,7 @@ or the HTTP repository:
 helm repo add it-at-m https://it-at-m.github.io/helm-charts
 helm repo update
 helm install model2vec-serve it-at-m/model2vec-serve \
-  --version 0.7.2 \
+  --version 0.7.3 \
   --set models[0]=minishlab/blink-multilingual-64M \
   --set apiKey=your-secret-key
 ```
@@ -205,22 +205,37 @@ deployment/<release>-model2vec-serve -n <namespace>`.
 | Parameter | Description | Default |
 |-----------|-------------|---------|
 | `replicaCount` | Number of replicas | `1` |
+| `nameOverride` | Override the chart name used in resource names | `""` |
+| `fullnameOverride` | Override the full resource name | `""` |
 | `image.repository` | Container image repository | `ghcr.io/it-at-m/model2vec-serve` |
 | `image.tag` | Container image tag | `"appVersion"` |
+| `imagePullSecrets` | Image pull secrets for the pod | `[]` |
+| `serviceAccount.create` | Create a ServiceAccount | `false` |
+| `serviceAccount.automount` | Automount the ServiceAccount token | `true` |
+| `serviceAccount.annotations` | ServiceAccount annotations | `{}` |
+| `serviceAccount.name` | ServiceAccount name (generated from fullname when created) | `""` |
+| `podAnnotations` | Extra pod annotations | `{}` |
+| `podLabels` | Extra pod labels | `{}` |
 | `models` | List of Hugging Face model ids or local paths | `[]` |
 | `defaultModel` | Default model when a request does not specify one (defaults to the first model in the list if omitted) | `""` |
 | `modelOwner` | Model publisher or owner shown in `/v1/models` responses | `"minishlab"` |
 | `modelAliases` | List of `{key, alias}` pairs overriding the `/tei/{model_id}/...` path segments; keys must match a `models` entry, duplicate resolved segments abort startup | `[]` |
 | `model` | (Deprecated) Hugging Face model id or local path | `minishlab/blink-multilingual-64M` |
 | `apiKey` | API key for authentication | `""` |
+| `quantizeInt8` | Enable dynamic int8 quantization of loaded models (reduces model memory use) | `false` |
 | `args` | Extra CLI arguments (must not set `--port`; use `port` instead) | `[]` |
+| `env` | Extra environment variables | `[]` |
+| `envFrom` | List of ConfigMapRef or SecretRef entries to inject environment variables | `[]` |
 | `port` | Port the application listens on; drives `--port`, the container port and the Service target | `8080` |
 | `strategy` | Deployment update strategy; with persistence enabled consider `{ type: Recreate }` so the replacement pod can attach the ReadWriteOnce cache volume | `{}` |
 | `service.type` | Kubernetes service type | `ClusterIP` |
 | `service.port` | Service port | `80` |
 | `service.annotations` | Extra annotations merged into the Service metadata | `{}` |
 | `resources` | CPU/memory requests and limits | see `values.yaml` |
-| `startupProbe.enabled` | Startup probe on `/health` with a generous budget for model loading; liveness/readiness start after it succeeds | `true` |
+| `startupProbe.enabled` | Enable the startup probe | `true` |
+| `startupProbe` | Full Kubernetes startup probe spec (defaults to HTTP `/health` with a generous loading budget) | see `values.yaml` |
+| `livenessProbe` | Full Kubernetes liveness probe spec (defaults to HTTP `/health`) | see `values.yaml` |
+| `readinessProbe` | Full Kubernetes readiness probe spec (defaults to HTTP `/ready`) | see `values.yaml` |
 | `autoscaling.enabled` | Enable HPA | `false` |
 | `extraVolumes` | Extra volumes | `[]` |
 | `extraVolumeMounts` | Extra volume mounts | `[]` |
@@ -242,6 +257,18 @@ deployment/<release>-model2vec-serve -n <namespace>`.
 | `ingress.extraLabels` | Extra labels merged into the Ingress metadata | `{}` |
 | `ingress.hosts` | Host/path rules (host, paths[path, pathType]) | see `values.yaml` |
 | `ingress.tls` | TLS entries (secretName, hosts) | `[]` |
+| `serviceMonitor.enabled` | Create a Prometheus Operator ServiceMonitor | `false` |
+| `serviceMonitor.path` | Metrics endpoint path | `/metrics` |
+| `serviceMonitor.interval` | Scrape interval | `30s` |
+| `serviceMonitor.scheme` | Scrape scheme (defaults to `https` when TLS is enabled, else `http`) | `""` |
+| `serviceMonitor.annotations` | ServiceMonitor annotations | `{}` |
+| `serviceMonitor.labels` | Extra ServiceMonitor labels | `{}` |
+| `serviceMonitor.tlsConfig` | Prometheus TLS configuration for scraping HTTPS | `{}` |
+| `podSecurityContext` | Pod security context | `{}` |
+| `securityContext` | Container security context | `{}` |
+| `nodeSelector` | Node selector | `{}` |
+| `tolerations` | Tolerations | `[]` |
+| `affinity` | Affinity | `{}` |
 
 ## Volume-mounted models
 
