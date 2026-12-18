@@ -37,3 +37,25 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 app.kubernetes.io/name: {{ include "model2vec-serve.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
+
+{{/* Create the name of the service account to use */}}
+{{- define "model2vec-serve.serviceAccountName" -}}
+{{- if .Values.serviceAccount.create }}
+{{- default (include "model2vec-serve.fullname" .) .Values.serviceAccount.name }}
+{{- else }}
+{{- default "default" .Values.serviceAccount.name }}
+{{- end }}
+{{- end }}
+
+{{/* Render a probe, omitting `enabled` and defaulting HTTP probes to HTTPS when TLS is enabled */}}
+{{- define "model2vec-serve.probe" -}}
+{{- $probe := omit .probe "enabled" -}}
+{{- if and .root.Values.tls.enabled (hasKey $probe "httpGet") -}}
+{{- $httpGet := $probe.httpGet -}}
+{{- if not (hasKey $httpGet "scheme") -}}
+{{- $httpGet = set (deepCopy $httpGet) "scheme" "HTTPS" -}}
+{{- $probe = set (deepCopy $probe) "httpGet" $httpGet -}}
+{{- end -}}
+{{- end -}}
+{{- toYaml $probe -}}
+{{- end }}

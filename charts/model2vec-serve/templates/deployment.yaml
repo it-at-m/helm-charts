@@ -18,10 +18,21 @@ spec:
   template:
     metadata:
       labels:
-        {{- include "model2vec-serve.selectorLabels" . | nindent 8 }}
+        {{- include "model2vec-serve.labels" . | nindent 8 }}
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
       annotations:
+        {{- with .Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
         checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
     spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "model2vec-serve.serviceAccountName" . }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
       {{- with .Values.nodeSelector }}
@@ -106,35 +117,26 @@ spec:
             {{- with .Values.env }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
+          {{- with .Values.envFrom }}
+          envFrom:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           ports:
             - name: http
               containerPort: {{ .Values.port }}
               protocol: TCP
           {{- if .Values.startupProbe.enabled }}
           startupProbe:
-            httpGet:
-              path: /health
-              port: http
-              {{- if .Values.tls.enabled }}
-              scheme: HTTPS
-              {{- end }}
-            periodSeconds: {{ .Values.startupProbe.periodSeconds }}
-            failureThreshold: {{ .Values.startupProbe.failureThreshold }}
+            {{- include "model2vec-serve.probe" (dict "probe" .Values.startupProbe "root" .) | nindent 12 }}
           {{- end }}
+          {{- if .Values.livenessProbe.enabled }}
           livenessProbe:
-            httpGet:
-              path: /health
-              port: http
-              {{- if .Values.tls.enabled }}
-              scheme: HTTPS
-              {{- end }}
+            {{- include "model2vec-serve.probe" (dict "probe" .Values.livenessProbe "root" .) | nindent 12 }}
+          {{- end }}
+          {{- if .Values.readinessProbe.enabled }}
           readinessProbe:
-            httpGet:
-              path: /ready
-              port: http
-              {{- if .Values.tls.enabled }}
-              scheme: HTTPS
-              {{- end }}
+            {{- include "model2vec-serve.probe" (dict "probe" .Values.readinessProbe "root" .) | nindent 12 }}
+          {{- end }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           volumeMounts:

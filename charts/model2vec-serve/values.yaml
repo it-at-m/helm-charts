@@ -17,6 +17,24 @@ image:
   pullPolicy: IfNotPresent
   tag: ""
 
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  # Specifies whether a service account should be created.
+  create: false
+  # Automatically mount a ServiceAccount's API credentials.
+  automount: true
+  # Annotations to add to the service account.
+  annotations: {}
+  # The name of the service account to use. If not set and create is true, a name
+  # is generated using the fullname template.
+  name: ""
+
+podAnnotations: {}
+podLabels: {}
+
 # List of Hugging Face model ids or local paths to load.
 # When set, this takes precedence over the deprecated `model` value.
 models: []
@@ -52,6 +70,9 @@ args: []
 # Extra environment variables.
 env: []
 
+# List of ConfigMapRef or SecretRef entries to inject environment variables.
+envFrom: []
+
 service:
   type: ClusterIP
   port: 80
@@ -76,8 +97,23 @@ resources: {}
 # start governing the container after the startup probe succeeds.
 startupProbe:
   enabled: true
+  httpGet:
+    path: /health
+    port: http
   periodSeconds: 10
   failureThreshold: 60
+
+livenessProbe:
+  enabled: true
+  httpGet:
+    path: /health
+    port: http
+
+readinessProbe:
+  enabled: true
+  httpGet:
+    path: /ready
+    port: http
 
 # Horizontal Pod Autoscaler configuration.
 # When enabled, CPU and memory resource requests must be configured under
@@ -135,6 +171,17 @@ ingress:
         - path: /
           pathType: Prefix
   tls: []
+
+# Optional Prometheus Operator ServiceMonitor.
+serviceMonitor:
+  enabled: false
+  path: /metrics
+  interval: 30s
+  # Defaults to https when tls.enabled is true, otherwise http.
+  scheme: ""
+  annotations: {}
+  labels: {}
+  tlsConfig: {}
 
 # Pod security context.
 podSecurityContext: {}
